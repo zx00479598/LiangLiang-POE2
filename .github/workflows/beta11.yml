@@ -1,0 +1,21 @@
+name: Upload verified Beta 11 to release draft
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.actor == 'zx00479598'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: beta11-upload
+          persist-credentials: false
+      - name: Verify archive and upload to draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file=LiangLiangPOE2-v1.0.0-beta.11-win64.zip
+          cat part-[0-9][0-9] > "$file"
+          echo "53b4c284405b9900953fb3d213828b9f569081d74fed22f107455f40d11aa281  $file" | sha256sum -c -
+          gh release upload v1.0.0-beta.11 "$file" -R zx00479598/LiangLiang-POE2
